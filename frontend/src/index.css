@@ -1,0 +1,49 @@
+@import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Syne:wght@400;600;700;800&display=swap');
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  body {
+    @apply font-sans bg-bg text-text min-h-screen overflow-x-hidden;
+  }
+}
+
+@layer components {
+  .btn {
+    @apply inline-flex items-center justify-center gap-2 px-7 py-[13px] rounded-[12px] font-sans text-sm font-semibold transition-all duration-200 overflow-hidden cursor-pointer border-none no-underline;
+  }
+  .btn-gold {
+    background: linear-gradient(135deg, #d4a843, #f0c75a);
+    @apply text-[#07080d];
+  }
+  .btn-gold:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 10px 30px rgba(212, 168, 67, 0.35);
+  }
+  
+  .form-group label {
+    @apply block text-[10px] font-bold tracking-[0.1em] uppercase text-text3 mb-[7px];
+  }
+  .form-group input {
+    @apply w-full px-3.5 py-[11px] bg-bg3 border border-white/10 rounded-[12px] text-text font-sans text-sm transition-all duration-200 appearance-none outline-none;
+  }
+  .form-group input:focus {
+    @apply border-gold ring-2 ring-gold/10;
+  }
+  .form-group input::placeholder {
+    @apply text-text3;
+  }
+}
+
+::-webkit-scrollbar {
+  width: 5px;
+}
+::-webkit-scrollbar-track {
+  background: #07080d;
+}
+::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, 0.13);
+  border-radius: 3px;
+}
