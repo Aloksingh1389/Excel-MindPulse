@@ -8,7 +8,7 @@ export default function Report({ user, reportData }) {
     if (reportData && user) {
       const secScores = reportData;
       const total = Object.values(secScores).reduce((a, b) => a + b, 0);
-      const totalPct = pct(total, 125);
+      const totalPct = pct(total, 250);
       const prof = getProfile(total);
 
       const fullData = { secScores, total, totalPct, prof };
@@ -32,7 +32,7 @@ export default function Report({ user, reportData }) {
   const handleDownload = () => {
     if (reportData && user) {
       const total = Object.values(reportData).reduce((a, b) => a + b, 0);
-      const totalPct = pct(total, 125);
+      const totalPct = pct(total, 250);
       const prof = getProfile(total);
       generatePDF(user, { secScores: reportData, total, totalPct, prof });
     }

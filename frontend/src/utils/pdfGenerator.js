@@ -63,41 +63,87 @@ export async function generatePDF(user, d) {
     });
     y += 36;
 
-    // ── Overall Score block ──
-    const overallBlockH = 68;
-    rndRect(12, y, W - 24, overallBlockH, [255, 255, 255], [217, 224, 234]);
-    sf('bold', 7.5, [108, 120, 138]); tx('OVERALL RESULT', 16, y + 5.5);
-    ln(12, y + 8, W - 12, y + 8, [226, 232, 240], 0.3);
-
-    const prgColor = d.prof.color; const rgb = h2r(prgColor);
-    const cx = W / 2, cy = y + 30, r = 18;
-    doc.setDrawColor(226, 232, 240); doc.setLineWidth(4); doc.circle(cx, cy, r, 'S');
-    doc.setDrawColor(...rgb); doc.setLineWidth(4);
-    const steps = Math.max(1, Math.round(d.totalPct / 100 * 360 / 3));
-    for (let i = 0; i < steps; i++) { const a1 = (-90 + i * 3) * Math.PI / 180; const a2 = (-90 + (i + 1) * 3) * Math.PI / 180; doc.line(cx + r * Math.cos(a1), cy + r * Math.sin(a1), cx + r * Math.cos(a2), cy + r * Math.sin(a2)); }
-    sf('bold', 16, rgb); tx(d.totalPct + '%', cx, cy + 2, { align: 'center' });
-    sf('normal', 7, [120, 131, 148]); tx('Overall Score', cx, cy + 8, { align: 'center' });
-
-    const textY = y + 54;
-    const pillW = doc.getTextWidth(pdfText(d.prof.label)) + 8;
-    pill(d.prof.label, (W - pillW) / 2, textY, prgColor);
-    sf('bold', 9, rgb); tx(d.prof.profile, W / 2, textY + 8, { align: 'center' });
-    sf('normal', 7.5, [170, 166, 160]);
-    const interpLines = doc.splitTextToSize(pdfText(d.prof.interp), W - 40);
-    interpLines.slice(0, 2).forEach((l, i) => { tx(l, W / 2, textY + 14 + i * 5, { align: 'center' }); });
-    y += overallBlockH + 6;
-
-    // ── Suggestions ──
+    // ── DARK SECTION CONTAINER (Profile, Interpretation, Recommendations) ──
+    const interpLines = doc.splitTextToSize(pdfText(d.prof.interp), W - 42);
+    const interpH = 12 + interpLines.length * 4;
     const sugRows = d.prof.suggestions;
-    const sugHeight = 8 + sugRows.length * 6 + 4;
-    rndRect(12, y, W - 24, sugHeight, [255, 255, 255], [217, 224, 234]);
-    sf('bold', 7.5, [212, 168, 67]); tx('SUGGESTIONS', 16, y + 5.5);
-    ln(12, y + 8, W - 12, y + 8, [226, 232, 240], 0.3);
-    sugRows.forEach((s, i) => {
-      doc.setFillColor(...rgb); doc.circle(18, y + 13 + i * 6, 1, 'F');
-      sf('normal', 8, [82, 93, 110]); tx(s, 22, y + 13.5 + i * 6);
+    const sugHeight = 8 + sugRows.length * 10 + 4;
+    
+    const darkBoxH = 50 + interpH + 14 + sugHeight + 10;
+    rndRect(12, y, W - 24, darkBoxH, [15, 23, 36]); // Dark navy background
+    
+    let dy = y + 8;
+    
+    // PROFILE text
+    sf('bold', 7.5, [20, 184, 166]); // Teal
+    tx('PROFILE : ' + d.prof.label.toUpperCase(), 16, dy);
+    dy += 3;
+    ln(16, dy, W - 16, dy, [30, 41, 59], 0.3);
+    
+    // Chart
+    dy += 22;
+    const cx = W / 2, cy = dy, r = 16;
+    doc.setDrawColor(30, 41, 59); doc.setLineWidth(5); doc.circle(cx, cy, r, 'S');
+    const ringColor = [20, 184, 166]; // Teal
+    doc.setDrawColor(...ringColor); doc.setLineWidth(5);
+    const steps = Math.max(1, Math.round(d.totalPct / 100 * 360 / 3));
+    for (let i = 0; i < steps; i++) { 
+      const a1 = (-90 + i * 3) * Math.PI / 180; 
+      const a2 = (-90 + (i + 1) * 3) * Math.PI / 180; 
+      doc.line(cx + r * Math.cos(a1), cy + r * Math.sin(a1), cx + r * Math.cos(a2), cy + r * Math.sin(a2)); 
+    }
+    sf('bold', 14, [255, 255, 255]); tx(d.totalPct + '%', cx, cy + 1.5, { align: 'center' });
+    sf('normal', 6, [156, 163, 175]); tx(d.prof.label, cx, cy + 6, { align: 'center' });
+    
+    dy += 22;
+    
+    // Interpretation Box
+    rndRect(16, dy, W - 32, interpH, [25, 18, 12], [153, 102, 34]); // Dark brown bg, orange border
+    doc.setFillColor(217, 146, 51); doc.circle(20, dy + 6, 1.2, 'F');
+    sf('bold', 8.5, [217, 146, 51]); tx('Interpretation:', 24, dy + 7.5);
+    
+    sf('normal', 7.5, [210, 210, 210]);
+    doc.setFillColor(217, 146, 51); doc.circle(20, dy + 14.5, 0.8, 'F');
+    interpLines.forEach((l, i) => {
+      tx(l, 24, dy + 16 + i * 4);
     });
-    y += sugHeight + 6;
+    
+    dy += interpH + 8;
+    
+    // Recommendations
+    sf('bold', 7.5, [20, 184, 166]);
+    tx('RECOMMENDATIONS', 16, dy);
+    dy += 3;
+    ln(16, dy, W - 16, dy, [30, 41, 59], 0.3);
+    dy += 6;
+    
+    const colors = [
+      [20, 184, 166], // Teal
+      [212, 168, 67], // Gold
+      [139, 92, 246], // Purple
+      [239, 68, 68],  // Red
+      [59, 130, 246]  // Blue
+    ];
+    
+    sugRows.forEach((s, i) => {
+      const cRgb = colors[i % colors.length];
+      const pillH = 8;
+      rndRect(16, dy, W - 32, pillH, [20, 25, 35], cRgb);
+      doc.setFillColor(...cRgb);
+      doc.circle(20.5, dy + pillH / 2, 2.5, 'F');
+      
+      sf('bold', 5.5, [255, 255, 255]); 
+      if (i % colors.length === 1) sf('bold', 5.5, [0, 0, 0]); // Black text on gold
+      const num = (i + 1).toString().padStart(2, '0');
+      tx(num, 20.5, dy + pillH / 2 + 1, { align: 'center', baseline: 'middle' });
+      
+      sf('normal', 7.5, [230, 230, 230]);
+      tx(s, 26, dy + pillH / 2 + 1, { baseline: 'middle' });
+      
+      dy += pillH + 3;
+    });
+    
+    y += darkBoxH + 6;
 
     // ── CATEGORY-WISE ANALYSIS BLOCK ──
     const catBlockH = 10 + (SECS.length * 10) + 6;
@@ -115,7 +161,7 @@ export async function generatePDF(user, d) {
 
     SECS.forEach((sec, i) => {
       const score = d.secScores[sec.id];
-      const pctVal = pct(score, 25);
+      const pctVal = pct(score, 50);
       const rowY = y + 13 + i * 10;
       const secRgb = h2r(sec.color);
 
@@ -124,10 +170,10 @@ export async function generatePDF(user, d) {
       sf('bold', 7.5, secRgb);
       tx(sec.id + ': ' + sec.name, barAreaX + 6, rowY + 1.5);
 
-      hBar(barX, rowY - 1.5, score, 25, barW, sec.color);
+      hBar(barX, rowY - 1.5, score, 50, barW, sec.color);
 
       sf('bold', 6.5, [255, 255, 255]);
-      const fillLen = (barW * score / 25);
+      const fillLen = (barW * score / 50);
       if (fillLen > 8) {
         tx(pctVal + '%', barX + fillLen / 2, rowY + 1, { align: 'center' });
       }
@@ -162,7 +208,7 @@ export async function generatePDF(user, d) {
     for (let si = 0; si < SECS.length; si++) {
       const sec = SECS[si];
       const score = d.secScores[sec.id];
-      const p2 = pct(score, 25);
+      const p2 = pct(score, 50);
       const band = getSecBand(score);
       const reco = SEC_RECO[sec.id][band];
       const badgeTxt = band === 'high' ? 'High' : band === 'mod' ? 'Moderate' : 'Low';
